@@ -13,4 +13,14 @@ Sigorta acenteleri için örnek bir CRM uygulaması. Müşteri, teklif, poliçe,
 **Ne değildir?**
 Gerçek bir ürün değil, portföy amaçlı bir demodur. Sigorta şirketi servisleri simülasyondur ve tüm müşteri verileri sahtedir.
 
+## Ekran Görüntüleri
+
+| Acente paneli | Teklif karşılaştırma (SOAP) |
+|---|---|
+| ![Panel](docs/screenshots/panel.png) | ![Teklif karşılaştırma](docs/screenshots/teklif-karsilastirma.png) |
+| **Müşteri detayı – KVKK maskeleme** | **KVKK erişim logu** |
+| ![Müşteri](docs/screenshots/musteri-kvkk.png) | ![KVKK log](docs/screenshots/kvkk-log.png) |
+| **Poliçeler** | **REST API (Swagger)** |
+| ![Poliçeler](docs/screenshots/policeler.png) | ![Swagger](docs/screenshots/swagger.png) |
+
 **Teknolojiler:** C# · ASP.NET Core MVC (.NET 10) · EF Core · SQLite · SOAP/XML · REST · xUnit · GitHub Actions · IIS
