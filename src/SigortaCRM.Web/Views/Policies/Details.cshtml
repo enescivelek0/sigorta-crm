@@ -1,0 +1,84 @@
+@model Policy
+@{ ViewData["Title"] = Model.PolicyNo; }
+<nav class="small mb-2"><a asp-action="Index">Poliçeler</a> / @Model.PolicyNo</nav>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h3 page-title mb-0">@Model.PolicyNo <span class="badge @Ui.Badge(Model.Status) fs-6 align-middle">@Model.Status.DisplayName()</span></h1>
+    <div class="d-flex gap-2">
+        @if (Model.Status == PolicyStatus.Active && Model.DaysToExpiry <= 30)
+        {
+            <a class="btn btn-warning" asp-controller="Quotes" asp-action="Create" asp-route-customerId="@Model.CustomerId">Yenileme teklifi al</a>
+        }
+        @if (Model.Status == PolicyStatus.Active)
+        {
+            <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Poliçe iptal edilsin mi?')">
+                <button class="btn btn-outline-danger">İptal Et</button>
+            </form>
+        }
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">Poliçe Bilgileri</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-5">Müşteri</dt><dd class="col-7"><a asp-controller="Customers" asp-action="Details" asp-route-id="@Model.CustomerId">@Model.Customer?.FullName</a></dd>
+                    <dt class="col-5">Ürün</dt><dd class="col-7">@Model.Product.DisplayName()</dd>
+                    <dt class="col-5">Şirket</dt><dd class="col-7">@Model.InsurerName</dd>
+                    <dt class="col-5">Prim</dt><dd class="col-7 fw-semibold">@Ui.Tl(Model.Premium)</dd>
+                    <dt class="col-5">Başlangıç</dt><dd class="col-7">@Ui.Date(Model.StartDate)</dd>
+                    <dt class="col-5">Bitiş</dt><dd class="col-7">@Ui.Date(Model.EndDate) <span class="text-muted small">(@Model.DaysToExpiry gün)</span></dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card mb-3">
+            <div class="card-header">Hasar Dosyaları</div>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead><tr><th>No</th><th>Olay</th><th>Açıklama</th><th class="text-end">Tutar</th><th>Durum</th></tr></thead>
+                    <tbody>
+                    @foreach (var c in Model.Claims.OrderByDescending(c => c.Id))
+                    {
+                        <tr>
+                            <td>@c.ClaimNo</td>
+                            <td>@Ui.Date(c.IncidentDate)</td>
+                            <td class="small">@c.Description</td>
+                            <td class="text-end">@Ui.Tl(c.EstimatedAmount)</td>
+                            <td>
+                                <form asp-action="ClaimStatus" method="post" class="d-flex gap-1">
+                                    <input type="hidden" name="claimId" value="@c.Id" />
+                                    <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                                        @foreach (ClaimStatus s in Enum.GetValues<ClaimStatus>())
+                                        {
+                                            <option value="@s" selected="@(c.Status == s)">@s.DisplayName()</option>
+                                        }
+                                    </select>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                    @if (Model.Claims.Count == 0) { <tr><td colspan="5" class="text-muted text-center py-3">Hasar dosyası yok.</td></tr> }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        @if (Model.Status == PolicyStatus.Active)
+        {
+            <div class="card">
+                <div class="card-header">Yeni Hasar Dosyası</div>
+                <div class="card-body">
+                    <form asp-action="AddClaim" asp-route-id="@Model.Id" method="post" class="row g-2">
+                        <div class="col-md-4"><label class="form-label small">Olay Tarihi</label><input type="date" name="IncidentDate" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" required /></div>
+                        <div class="col-md-4"><label class="form-label small">Tahmini Tutar (₺)</label><input type="number" step="0.01" min="0" name="EstimatedAmount" class="form-control" value="0" /></div>
+                        <div class="col-12"><label class="form-label small">Açıklama</label><textarea name="Description" class="form-control" rows="2" maxlength="500" required></textarea></div>
+                        <div class="col-12"><button class="btn btn-primary">Dosya Aç</button></div>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+</div>

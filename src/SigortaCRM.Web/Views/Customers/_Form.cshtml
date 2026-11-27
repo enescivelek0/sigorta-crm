@@ -1,0 +1,34 @@
+@model Customer
+@{ bool isEdit = Model.Id > 0; }
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="row g-3">
+    <div class="col-md-6"><label asp-for="FirstName" class="form-label"></label><input asp-for="FirstName" class="form-control" /><span asp-validation-for="FirstName" class="text-danger small"></span></div>
+    <div class="col-md-6"><label asp-for="LastName" class="form-label"></label><input asp-for="LastName" class="form-control" /><span asp-validation-for="LastName" class="text-danger small"></span></div>
+    <div class="col-md-6">
+        <label asp-for="NationalId" class="form-label"></label>
+        @if (isEdit)
+        {
+            <input class="form-control masked" value="@KvkkMasker.MaskNationalId(Model.NationalId)" disabled />
+            <div class="form-text">TC Kimlik No sonradan değiştirilemez.</div>
+        }
+        else
+        {
+            <input asp-for="NationalId" class="form-control" maxlength="11" inputmode="numeric" />
+            <span asp-validation-for="NationalId" class="text-danger small"></span>
+            <div class="form-text">Algoritma ile doğrulanır. Deneme için: <code>10000000146</code></div>
+        }
+    </div>
+    <div class="col-md-6"><label asp-for="Phone" class="form-label"></label><input asp-for="Phone" class="form-control" placeholder="05xx xxx xx xx" /><span asp-validation-for="Phone" class="text-danger small"></span></div>
+    <div class="col-md-6"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" /><span asp-validation-for="Email" class="text-danger small"></span></div>
+    <div class="col-md-3"><label asp-for="City" class="form-label"></label><input asp-for="City" class="form-control" /></div>
+    <div class="col-md-3"><label asp-for="BirthDate" class="form-label"></label><input asp-for="BirthDate" class="form-control" /></div>
+    <div class="col-12">
+        <div class="form-check p-3 border rounded bg-light ps-5">
+            <input asp-for="KvkkConsent" class="form-check-input" />
+            <label asp-for="KvkkConsent" class="form-check-label">
+                Müşteriye KVKK aydınlatma metni sunuldu ve kişisel verilerinin sigorta teklifi/poliçe işlemleri için işlenmesine açık rıza alındı.
+            </label>
+            <div><span asp-validation-for="KvkkConsent" class="text-danger small"></span></div>
+        </div>
+    </div>
+</div>

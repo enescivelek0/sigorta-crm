@@ -1,0 +1,39 @@
+@using SigortaCRM.Web.Integrations
+@{
+    ViewData["Title"] = "Proje Hakkında";
+    var sample = System.Xml.Linq.XDocument.Parse(SoapEnvelope.BuildGetQuoteRequest(
+        new QuoteRequestDto("TKL-42", ProductType.Kasko, "123******01", 2019, 950000m, 34), "acente", "****")).ToString();
+}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <h1 class="h3 page-title">Proje Hakkında</h1>
+        <p class="lead">SigortaCRM, bir sigorta acentesinin <strong>müşteri → teklif → poliçe → yenileme → hasar</strong> akışını yöneten örnek bir CRM uygulamasıdır.</p>
+
+        <div class="card mb-3"><div class="card-body">
+            <h2 class="h5">Neler var?</h2>
+            <ul class="mb-0">
+                <li><strong>ASP.NET Core MVC (.NET 10)</strong> + <strong>Entity Framework Core</strong> (SQLite; SQL Server'a tek satırla geçilebilir)</li>
+                <li><strong>SOAP/XML entegrasyonu:</strong> 3 sahte sigorta şirketine paralel <code>GetQuote</code> çağrısı, SOAP Fault, zaman aşımı ve kabul (underwriting) kuralları</li>
+                <li><strong>REST API</strong> + Swagger: <a href="/swagger">/swagger</a></li>
+                <li><strong>KVKK:</strong> TC/telefon/e-posta maskeleme, rol bazlı açık veri görüntüleme, gerekçeli erişim ve audit log, açık rıza kaydı</li>
+                <li>TC Kimlik No algoritma doğrulaması, xUnit testleri, GitHub Actions CI</li>
+            </ul>
+        </div></div>
+
+        <div class="card mb-3"><div class="card-body">
+            <h2 class="h5">Örnek SOAP isteği</h2>
+            <p class="text-muted small">Teklif ekranı her şirkete aşağıdaki zarfı gönderir. Servis <code>POST /soap/{ANDG|MRMR|EGEK}</code> adresinden Postman/SoapUI ile de denenebilir.</p>
+            <pre class="soap">@sample</pre>
+        </div></div>
+
+        <div class="card"><div class="card-body">
+            <h2 class="h5">Denemek için</h2>
+            <ol class="mb-0">
+                <li>Sağ üstten rolü <strong>Temsilci</strong> bırakıp bir müşteri açın – kişisel veriler maskelidir.</li>
+                <li>Rolü <strong>Yönetici</strong> yapın, gerekçe yazarak veriyi açın, sonra <a asp-controller="Audit" asp-action="Index">KVKK Log</a>'a bakın.</li>
+                <li><a asp-controller="Quotes" asp-action="Create">Teklif Al</a> ekranında 2008 model araç ile Kasko isteyin – Ege Kalkan SOAP Fault döner.</li>
+                <li>En uygun teklifi poliçeleştirin, poliçe üzerinden hasar dosyası açın.</li>
+            </ol>
+        </div></div>
+    </div>
+</div>

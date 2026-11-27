@@ -1,0 +1,39 @@
+@model List<Customer>
+@{ ViewData["Title"] = "Müşteriler"; }
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h3 page-title mb-0">Müşteriler <span class="text-muted fs-6">(@Model.Count)</span></h1>
+    <div class="d-flex gap-2">
+        <form method="get" class="d-flex gap-2">
+            <input name="q" value="@ViewBag.Query" class="form-control" placeholder="Ad, şehir veya TC ara" />
+            <button class="btn btn-outline-secondary">Ara</button>
+        </form>
+        <a class="btn btn-primary text-nowrap" asp-action="Create">+ Yeni</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Ad Soyad</th><th>TC Kimlik</th><th>Telefon</th><th>Şehir</th><th>Poliçe</th><th>KVKK</th></tr></thead>
+            <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td><a asp-action="Details" asp-route-id="@c.Id" class="fw-semibold">@c.FullName</a></td>
+                    <td class="masked">@KvkkMasker.MaskNationalId(c.NationalId)</td>
+                    <td class="masked">@KvkkMasker.MaskPhone(c.Phone)</td>
+                    <td>@c.City</td>
+                    <td>@c.Policies.Count(p => p.Status == PolicyStatus.Active)</td>
+                    <td>@if (c.KvkkConsent) { <span class="badge text-bg-success">Rıza var</span> } else { <span class="badge text-bg-danger">Rıza yok</span> }</td>
+                </tr>
+            }
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="6" class="text-center text-muted py-4">Kayıt bulunamadı.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+<p class="small text-muted mt-2">🔒 Listelerde kişisel veriler her rol için maskelidir (KVKK – veri minimizasyonu).</p>

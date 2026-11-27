@@ -1,0 +1,15 @@
+@model Customer
+@{ ViewData["Title"] = "Yeni Müşteri"; }
+<div class="row justify-content-center"><div class="col-lg-8">
+    <h1 class="h3 page-title mb-3">Yeni Müşteri</h1>
+    <div class="card"><div class="card-body">
+        <form asp-action="Create" method="post">
+            <partial name="_Form" model="Model" />
+            <div class="mt-4 d-flex gap-2">
+                <button class="btn btn-primary">Kaydet</button>
+                <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+            </div>
+        </form>
+    </div></div>
+</div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

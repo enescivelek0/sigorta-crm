@@ -1,0 +1,67 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · SigortaCRM</title>
+    <meta name="description" content="SigortaCRM – Sigorta acenteleri için teklif, poliçe ve hasar yönetimi demo uygulaması (ASP.NET Core MVC)." />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @{
+        var ctrl = ViewContext.RouteData.Values["controller"]?.ToString();
+        string Active(string c) => ctrl == c ? "active" : "";
+    }
+    <nav class="navbar navbar-expand-lg navbar-dark app-nav">
+        <div class="container-fluid px-lg-4">
+            <a class="navbar-brand fw-semibold" asp-controller="Home" asp-action="Index">
+                <span class="brand-mark">S</span> SigortaCRM
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Menü">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link @Active("Home")" asp-controller="Home" asp-action="Index">Panel</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("Customers")" asp-controller="Customers" asp-action="Index">Müşteriler</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("Quotes")" asp-controller="Quotes" asp-action="Index">Teklifler</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("Policies")" asp-controller="Policies" asp-action="Index">Poliçeler</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("Audit")" asp-controller="Audit" asp-action="Index">KVKK Log</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/swagger" target="_blank">REST API</a></li>                </ul>
+                <form asp-controller="Home" asp-action="SetRole" method="post" class="d-flex align-items-center gap-2">
+                    <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                    <span class="small text-white-50">Demo rol:</span>
+                    <select name="role" class="form-select form-select-sm role-select" onchange="this.form.submit()">
+                        <option value="agent" selected="@(!CurrentUser.IsManager)">Temsilci</option>
+                        <option value="manager" selected="@CurrentUser.IsManager">Yönetici</option>
+                    </select>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container-fluid px-lg-4 py-4">
+        @if (TempData["ok"] is string ok)
+        {
+            <div class="alert alert-success alert-dismissible fade show">@ok<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+        }
+        @if (TempData["error"] is string err)
+        {
+            <div class="alert alert-danger alert-dismissible fade show">@err<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="border-top py-3 small text-muted">
+        <div class="container-fluid px-lg-4 d-flex flex-wrap justify-content-between gap-2">
+            <span>SigortaCRM · ASP.NET Core MVC · EF Core · SOAP/XML entegrasyon demosu</span>
+            <span>Tüm veriler sahtedir. <a asp-controller="Home" asp-action="About">Proje hakkında</a></span>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
