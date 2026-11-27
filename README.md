@@ -1,6 +1,6 @@
 # SigortaCRM
 
-🔗 **Canlı demo:** https://sigortacrm.runasp.net
+🔗 **Canlı demo:** https://sigortacrm.runasp.net · http://sigortacrm.runasp.net
 
 Sigorta acenteleri için örnek bir CRM uygulaması. Müşteri, teklif, poliçe, yenileme ve hasar süreçlerini tek bir ekrandan yönetir.
 
