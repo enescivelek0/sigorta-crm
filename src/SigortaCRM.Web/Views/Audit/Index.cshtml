@@ -1,25 +1,35 @@
 @model List<AuditLog>
 @{ ViewData["Title"] = "KVKK Erişim Logu"; }
-<h1 class="h3 page-title mb-1">KVKK Erişim & İşlem Logu</h1>
-<p class="text-muted">Kişisel veri görüntüleme ve kayıt değişiklikleri kim/ne zaman/neden bilgisiyle saklanır. IP adresinin son bölümü maskelenir.</p>
-<div class="card">
-    <div class="table-responsive">
-        <table class="table table-sm table-hover mb-0">
+<div class="mb-5">
+    <h1 class="page-title">KVKK erişim ve işlem logu</h1>
+    <p class="muted mt-1 text-sm">Kişisel veri görüntüleme ve kayıt değişiklikleri kim, ne zaman, neden bilgisiyle saklanır. IP adresinin son bölümü maskelenir.</p>
+</div>
+<div class="card overflow-hidden">
+    <div class="table-wrap">
+        <table class="table">
             <thead><tr><th>Zaman</th><th>Kullanıcı</th><th>İşlem</th><th>Kayıt</th><th>Detay</th><th>IP</th></tr></thead>
             <tbody>
             @foreach (var a in Model)
             {
-                <tr class="@(a.Action.Contains("Kişisel") ? "table-warning" : "")">
-                    <td class="text-nowrap">@Ui.DateTime(a.At)</td>
-                    <td>@a.User</td>
-                    <td>@a.Action</td>
-                    <td>@a.Entity #@a.EntityId</td>
-                    <td class="small">@a.Detail</td>
-                    <td class="masked small">@a.IpAddress</td>
+                bool pii = a.Action.Contains("Kişisel");
+                <tr class="@(pii ? "bg-amber-50/60 dark:bg-amber-500/5" : "")">
+                    <td class="muted tabular-nums">@Ui.DateTime(a.At)</td>
+                    <td class="text-[13px]">@a.User</td>
+                    <td>
+                        <span class="inline-flex items-center gap-1.5 font-medium">
+                            <i data-lucide="@(pii ? "eye" : "activity")" class="@(pii ? "text-amber-500" : "text-zinc-400")"></i>@a.Action
+                        </span>
+                    </td>
+                    <td class="mono muted">@a.Entity #@a.EntityId</td>
+                    <td class="text-[13px]">@a.Detail</td>
+                    <td class="mono muted">@a.IpAddress</td>
                 </tr>
             }
-            @if (Model.Count == 0) { <tr><td colspan="6" class="text-center text-muted py-4">Henüz kayıt yok. Bir müşteri oluşturun veya teklif alın.</td></tr> }
             </tbody>
         </table>
+        @if (Model.Count == 0)
+        {
+            <div class="empty"><i data-lucide="file-clock" class="mx-auto mb-2 size-8 text-zinc-300 dark:text-zinc-700"></i>Henüz kayıt yok. Bir müşteri oluşturun veya teklif alın.</div>
+        }
     </div>
 </div>

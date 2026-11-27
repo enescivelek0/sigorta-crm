@@ -1,84 +1,98 @@
 @model Policy
-@{ ViewData["Title"] = Model.PolicyNo; }
-<nav class="small mb-2"><a asp-action="Index">Poliçeler</a> / @Model.PolicyNo</nav>
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-    <h1 class="h3 page-title mb-0">@Model.PolicyNo <span class="badge @Ui.Badge(Model.Status) fs-6 align-middle">@Model.Status.DisplayName()</span></h1>
-    <div class="d-flex gap-2">
+@{
+    ViewData["Title"] = Model.PolicyNo;
+    var total = (Model.EndDate - Model.StartDate).TotalDays;
+    var elapsed = Math.Clamp((DateTime.Today - Model.StartDate).TotalDays / total * 100, 0, 100);
+}
+<nav class="muted mb-3 flex items-center gap-1 text-xs"><a asp-action="Index">Poliçeler</a><i data-lucide="chevron-right" class="size-3.5"></i><span class="mono">@Model.PolicyNo</span></nav>
+
+<div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+        <span class="grid size-11 place-items-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400"><i data-lucide="@Ui.ProductIcon(Model.Product)" class="size-5"></i></span>
+        <div>
+            <h1 class="page-title mono flex items-center gap-2">@Model.PolicyNo <span class="badge @Ui.Badge(Model.Status) font-sans">@Model.Status.DisplayName()</span></h1>
+            <p class="muted text-sm">@Model.Product.DisplayName() · @Model.InsurerName</p>
+        </div>
+    </div>
+    <div class="flex gap-2">
         @if (Model.Status == PolicyStatus.Active && Model.DaysToExpiry <= 30)
         {
-            <a class="btn btn-warning" asp-controller="Quotes" asp-action="Create" asp-route-customerId="@Model.CustomerId">Yenileme teklifi al</a>
+            <a class="btn btn-warning" asp-controller="Quotes" asp-action="Create" asp-route-customerId="@Model.CustomerId"><i data-lucide="refresh-cw"></i>Yenileme teklifi</a>
         }
         @if (Model.Status == PolicyStatus.Active)
         {
-            <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Poliçe iptal edilsin mi?')">
-                <button class="btn btn-outline-danger">İptal Et</button>
+            <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" data-confirm="Poliçe iptal edilsin mi?">
+                <button class="btn btn-danger"><i data-lucide="ban"></i>İptal et</button>
             </form>
         }
     </div>
 </div>
 
-<div class="row g-3">
-    <div class="col-lg-4">
-        <div class="card">
-            <div class="card-header">Poliçe Bilgileri</div>
-            <div class="card-body">
-                <dl class="row mb-0">
-                    <dt class="col-5">Müşteri</dt><dd class="col-7"><a asp-controller="Customers" asp-action="Details" asp-route-id="@Model.CustomerId">@Model.Customer?.FullName</a></dd>
-                    <dt class="col-5">Ürün</dt><dd class="col-7">@Model.Product.DisplayName()</dd>
-                    <dt class="col-5">Şirket</dt><dd class="col-7">@Model.InsurerName</dd>
-                    <dt class="col-5">Prim</dt><dd class="col-7 fw-semibold">@Ui.Tl(Model.Premium)</dd>
-                    <dt class="col-5">Başlangıç</dt><dd class="col-7">@Ui.Date(Model.StartDate)</dd>
-                    <dt class="col-5">Bitiş</dt><dd class="col-7">@Ui.Date(Model.EndDate) <span class="text-muted small">(@Model.DaysToExpiry gün)</span></dd>
-                </dl>
+<div class="grid gap-4 lg:grid-cols-3">
+    <section class="card h-fit">
+        <div class="card-header">Poliçe bilgileri</div>
+        <div class="card-body">
+            <dl class="dl">
+                <dt>Müşteri</dt><dd><a class="link" asp-controller="Customers" asp-action="Details" asp-route-id="@Model.CustomerId">@Model.Customer?.FullName</a></dd>
+                <dt>Ürün</dt><dd>@Model.Product.DisplayName()</dd>
+                <dt>Şirket</dt><dd>@Model.InsurerName</dd>
+                <dt>Yıllık prim</dt><dd class="text-base font-semibold tabular-nums">@Ui.Tl(Model.Premium)</dd>
+            </dl>
+            <div class="mt-5">
+                <div class="mb-1.5 flex justify-between text-xs"><span class="muted tabular-nums">@Ui.Date(Model.StartDate)</span><span class="muted tabular-nums">@Ui.Date(Model.EndDate)</span></div>
+                <div class="h-2 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+                    <div class="h-full rounded-full @(Model.DaysToExpiry <= 30 ? "bg-amber-500" : "bg-brand-500")" style="width:@((int)elapsed)%"></div>
+                </div>
+                <p class="mt-1.5 text-xs font-medium @(Model.DaysToExpiry <= 30 ? "text-amber-600 dark:text-amber-400" : "muted")">
+                    @(Model.DaysToExpiry < 0 ? "Süresi doldu" : $"Bitişe {Model.DaysToExpiry} gün")
+                </p>
             </div>
         </div>
-    </div>
-    <div class="col-lg-8">
-        <div class="card mb-3">
-            <div class="card-header">Hasar Dosyaları</div>
-            <div class="table-responsive">
-                <table class="table mb-0">
-                    <thead><tr><th>No</th><th>Olay</th><th>Açıklama</th><th class="text-end">Tutar</th><th>Durum</th></tr></thead>
+    </section>
+
+    <div class="space-y-4 lg:col-span-2">
+        <section class="card overflow-hidden">
+            <div class="card-header"><span class="flex items-center gap-2"><i data-lucide="siren" class="text-amber-500"></i>Hasar dosyaları</span><span class="badge badge-gray">@Model.Claims.Count</span></div>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>No</th><th>Olay</th><th>Açıklama</th><th class="num">Tutar</th><th>Durum</th></tr></thead>
                     <tbody>
                     @foreach (var c in Model.Claims.OrderByDescending(c => c.Id))
                     {
                         <tr>
-                            <td>@c.ClaimNo</td>
-                            <td>@Ui.Date(c.IncidentDate)</td>
-                            <td class="small">@c.Description</td>
-                            <td class="text-end">@Ui.Tl(c.EstimatedAmount)</td>
+                            <td class="mono">@c.ClaimNo</td>
+                            <td class="tabular-nums">@Ui.Date(c.IncidentDate)</td>
+                            <td class="max-w-64 truncate whitespace-normal! text-[13px]" title="@c.Description">@c.Description</td>
+                            <td class="num">@Ui.Tl(c.EstimatedAmount)</td>
                             <td>
-                                <form asp-action="ClaimStatus" method="post" class="d-flex gap-1">
+                                <form asp-action="ClaimStatus" method="post">
                                     <input type="hidden" name="claimId" value="@c.Id" />
-                                    <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
-                                        @foreach (ClaimStatus s in Enum.GetValues<ClaimStatus>())
-                                        {
-                                            <option value="@s" selected="@(c.Status == s)">@s.DisplayName()</option>
-                                        }
+                                    <select name="status" class="input input-sm w-36" onchange="this.form.submit()" aria-label="Hasar durumu">
+                                        @foreach (ClaimStatus s in Enum.GetValues<ClaimStatus>()) { <option value="@s" selected="@(c.Status == s)">@s.DisplayName()</option> }
                                     </select>
                                 </form>
                             </td>
                         </tr>
                     }
-                    @if (Model.Claims.Count == 0) { <tr><td colspan="5" class="text-muted text-center py-3">Hasar dosyası yok.</td></tr> }
                     </tbody>
                 </table>
+                @if (Model.Claims.Count == 0) { <div class="empty">Hasar dosyası yok.</div> }
             </div>
-        </div>
+        </section>
 
         @if (Model.Status == PolicyStatus.Active)
         {
-            <div class="card">
-                <div class="card-header">Yeni Hasar Dosyası</div>
-                <div class="card-body">
-                    <form asp-action="AddClaim" asp-route-id="@Model.Id" method="post" class="row g-2">
-                        <div class="col-md-4"><label class="form-label small">Olay Tarihi</label><input type="date" name="IncidentDate" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" required /></div>
-                        <div class="col-md-4"><label class="form-label small">Tahmini Tutar (₺)</label><input type="number" step="0.01" min="0" name="EstimatedAmount" class="form-control" value="0" /></div>
-                        <div class="col-12"><label class="form-label small">Açıklama</label><textarea name="Description" class="form-control" rows="2" maxlength="500" required></textarea></div>
-                        <div class="col-12"><button class="btn btn-primary">Dosya Aç</button></div>
-                    </form>
+            <form asp-action="AddClaim" asp-route-id="@Model.Id" method="post" class="card">
+                <div class="card-header"><span class="flex items-center gap-2"><i data-lucide="file-plus-2" class="text-brand-500"></i>Yeni hasar dosyası</span></div>
+                <div class="card-body grid gap-3 sm:grid-cols-2">
+                    <div><label class="label" for="IncidentDate">Olay tarihi</label><input type="date" id="IncidentDate" name="IncidentDate" class="input" value="@DateTime.Today.ToString("yyyy-MM-dd")" required /></div>
+                    <div><label class="label" for="EstimatedAmount">Tahmini tutar (₺)</label><input type="number" id="EstimatedAmount" step="0.01" min="0" name="EstimatedAmount" class="input" value="0" /></div>
+                    <div class="sm:col-span-2"><label class="label" for="Description">Açıklama</label><textarea id="Description" name="Description" class="input" rows="2" maxlength="500" required placeholder="Olayı kısaca anlatın…"></textarea></div>
                 </div>
-            </div>
+                <div class="flex justify-end border-t border-zinc-100 px-4 py-3 dark:border-zinc-800">
+                    <button class="btn btn-primary"><i data-lucide="plus"></i>Dosya aç</button>
+                </div>
+            </form>
         }
     </div>
 </div>

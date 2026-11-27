@@ -1,39 +1,43 @@
 @model List<Customer>
 @{ ViewData["Title"] = "Müşteriler"; }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-    <h1 class="h3 page-title mb-0">Müşteriler <span class="text-muted fs-6">(@Model.Count)</span></h1>
-    <div class="d-flex gap-2">
-        <form method="get" class="d-flex gap-2">
-            <input name="q" value="@ViewBag.Query" class="form-control" placeholder="Ad, şehir veya TC ara" />
-            <button class="btn btn-outline-secondary">Ara</button>
+<div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div>
+        <h1 class="page-title">Müşteriler</h1>
+        <p class="muted mt-1 text-sm">@Model.Count kayıt · kişisel veriler listede her rol için maskelidir</p>
+    </div>
+    <div class="flex w-full gap-2 sm:w-auto">
+        <form method="get" class="relative flex-1 sm:w-64">
+            <i data-lucide="search" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-zinc-400"></i>
+            <input name="q" value="@ViewBag.Query" class="input pl-9" placeholder="Ad, şehir veya TC" />
         </form>
-        <a class="btn btn-primary text-nowrap" asp-action="Create">+ Yeni</a>
+        <a class="btn btn-primary" asp-action="Create"><i data-lucide="plus"></i><span class="hidden sm:inline">Yeni müşteri</span></a>
     </div>
 </div>
 
-<div class="card">
-    <div class="table-responsive">
-        <table class="table table-hover mb-0">
-            <thead><tr><th>Ad Soyad</th><th>TC Kimlik</th><th>Telefon</th><th>Şehir</th><th>Poliçe</th><th>KVKK</th></tr></thead>
+<div class="card overflow-hidden">
+    <div class="table-wrap">
+        <table class="table">
+            <thead><tr><th>Müşteri</th><th>TC Kimlik</th><th>Telefon</th><th>Şehir</th><th class="num">Aktif poliçe</th><th>KVKK</th></tr></thead>
             <tbody>
             @foreach (var c in Model)
             {
                 <tr>
-                    <td><a asp-action="Details" asp-route-id="@c.Id" class="fw-semibold">@c.FullName</a></td>
-                    <td class="masked">@KvkkMasker.MaskNationalId(c.NationalId)</td>
-                    <td class="masked">@KvkkMasker.MaskPhone(c.Phone)</td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@c.Id" class="group flex items-center gap-2.5">
+                            <span class="grid size-8 place-items-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700 dark:bg-brand-500/10 dark:text-brand-400">@Ui.Initials(c.FullName)</span>
+                            <span class="font-medium group-hover:text-brand-600 dark:group-hover:text-brand-400">@c.FullName</span>
+                        </a>
+                    </td>
+                    <td class="mono muted">@KvkkMasker.MaskNationalId(c.NationalId)</td>
+                    <td class="mono muted">@KvkkMasker.MaskPhone(c.Phone)</td>
                     <td>@c.City</td>
-                    <td>@c.Policies.Count(p => p.Status == PolicyStatus.Active)</td>
-                    <td>@if (c.KvkkConsent) { <span class="badge text-bg-success">Rıza var</span> } else { <span class="badge text-bg-danger">Rıza yok</span> }</td>
+                    <td class="num">@c.Policies.Count(p => p.Status == PolicyStatus.Active)</td>
+                    <td>@if (c.KvkkConsent) { <span class="badge badge-green"><i data-lucide="check" class="size-3"></i>Rıza var</span> } else { <span class="badge badge-red">Rıza yok</span> }</td>
                 </tr>
-            }
-            @if (Model.Count == 0)
-            {
-                <tr><td colspan="6" class="text-center text-muted py-4">Kayıt bulunamadı.</td></tr>
             }
             </tbody>
         </table>
+        @if (Model.Count == 0) { <div class="empty">Kayıt bulunamadı.</div> }
     </div>
 </div>
-<p class="small text-muted mt-2">🔒 Listelerde kişisel veriler her rol için maskelidir (KVKK – veri minimizasyonu).</p>

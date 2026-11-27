@@ -3,37 +3,43 @@
     ViewData["Title"] = "Proje Hakkında";
     var sample = System.Xml.Linq.XDocument.Parse(SoapEnvelope.BuildGetQuoteRequest(
         new QuoteRequestDto("TKL-42", ProductType.Kasko, "123******01", 2019, 950000m, 34), "acente", "****")).ToString();
+    var features = new (string Icon, string Title, string Text)[]
+    {
+        ("layers", "ASP.NET Core MVC + EF Core", ".NET 10, SQLite; SQL Server'a tek satırla geçilebilir."),
+        ("plug-zap", "SOAP/XML entegrasyonu", "3 şirkete paralel GetQuote, SOAP Fault, zaman aşımı ve kabul kuralları."),
+        ("braces", "REST API + Swagger", "Müşteri, poliçe ve hasar uç noktaları; kişisel veriler maskeli."),
+        ("shield-check", "KVKK", "Maskeleme, rol bazlı açık veri, gerekçeli erişim, audit log, açık rıza."),
+        ("badge-check", "Doğrulama", "TC Kimlik No algoritması, DataAnnotations, tekil kayıt kontrolü."),
+        ("flask-conical", "Kalite", "xUnit testleri ve her push'ta GitHub Actions CI."),
+    };
 }
-<div class="row justify-content-center">
-    <div class="col-lg-9">
-        <h1 class="h3 page-title">Proje Hakkında</h1>
-        <p class="lead">SigortaCRM, bir sigorta acentesinin <strong>müşteri → teklif → poliçe → yenileme → hasar</strong> akışını yöneten örnek bir CRM uygulamasıdır.</p>
+<div class="mx-auto max-w-4xl">
+    <h1 class="page-title">Proje hakkında</h1>
+    <p class="muted mt-2 mb-6 max-w-2xl">SigortaCRM, bir sigorta acentesinin <strong class="text-zinc-800 dark:text-zinc-200">müşteri → teklif → poliçe → yenileme → hasar</strong> akışını yöneten örnek bir CRM uygulamasıdır.</p>
 
-        <div class="card mb-3"><div class="card-body">
-            <h2 class="h5">Neler var?</h2>
-            <ul class="mb-0">
-                <li><strong>ASP.NET Core MVC (.NET 10)</strong> + <strong>Entity Framework Core</strong> (SQLite; SQL Server'a tek satırla geçilebilir)</li>
-                <li><strong>SOAP/XML entegrasyonu:</strong> 3 sahte sigorta şirketine paralel <code>GetQuote</code> çağrısı, SOAP Fault, zaman aşımı ve kabul (underwriting) kuralları</li>
-                <li><strong>REST API</strong> + Swagger: <a href="/swagger">/swagger</a></li>
-                <li><strong>KVKK:</strong> TC/telefon/e-posta maskeleme, rol bazlı açık veri görüntüleme, gerekçeli erişim ve audit log, açık rıza kaydı</li>
-                <li>TC Kimlik No algoritma doğrulaması, xUnit testleri, GitHub Actions CI</li>
-            </ul>
-        </div></div>
-
-        <div class="card mb-3"><div class="card-body">
-            <h2 class="h5">Örnek SOAP isteği</h2>
-            <p class="text-muted small">Teklif ekranı her şirkete aşağıdaki zarfı gönderir. Servis <code>POST /soap/{ANDG|MRMR|EGEK}</code> adresinden Postman/SoapUI ile de denenebilir.</p>
-            <pre class="soap">@sample</pre>
-        </div></div>
-
-        <div class="card"><div class="card-body">
-            <h2 class="h5">Denemek için</h2>
-            <ol class="mb-0">
-                <li>Sağ üstten rolü <strong>Temsilci</strong> bırakıp bir müşteri açın – kişisel veriler maskelidir.</li>
-                <li>Rolü <strong>Yönetici</strong> yapın, gerekçe yazarak veriyi açın, sonra <a asp-controller="Audit" asp-action="Index">KVKK Log</a>'a bakın.</li>
-                <li><a asp-controller="Quotes" asp-action="Create">Teklif Al</a> ekranında 2008 model araç ile Kasko isteyin – Ege Kalkan SOAP Fault döner.</li>
-                <li>En uygun teklifi poliçeleştirin, poliçe üzerinden hasar dosyası açın.</li>
-            </ol>
-        </div></div>
+    <div class="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        @foreach (var f in features)
+        {
+            <div class="card p-4">
+                <span class="mb-3 grid size-9 place-items-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400"><i data-lucide="@f.Icon"></i></span>
+                <h2 class="text-sm font-semibold">@f.Title</h2>
+                <p class="muted mt-1 text-[13px] leading-relaxed">@f.Text</p>
+            </div>
+        }
     </div>
+
+    <section class="card mb-4">
+        <div class="card-header"><span class="flex items-center gap-2"><i data-lucide="code-xml" class="text-brand-500"></i>Örnek SOAP isteği</span><span class="mono muted text-[11px] font-normal">POST /soap/{ANDG|MRMR|EGEK}</span></div>
+        <div class="card-body"><pre class="soap">@sample</pre></div>
+    </section>
+
+    <section class="card">
+        <div class="card-header"><span class="flex items-center gap-2"><i data-lucide="list-checks" class="text-emerald-500"></i>Denemek için</span></div>
+        <ol class="card-body space-y-3 text-sm">
+            <li class="flex gap-3"><span class="grid size-6 shrink-0 place-items-center rounded-full bg-zinc-100 text-xs font-semibold dark:bg-zinc-800">1</span><span>Rol <strong>Temsilci</strong> iken bir müşteri açın; kişisel veriler maskelidir.</span></li>
+            <li class="flex gap-3"><span class="grid size-6 shrink-0 place-items-center rounded-full bg-zinc-100 text-xs font-semibold dark:bg-zinc-800">2</span><span>Rolü <strong>Yönetici</strong> yapın, gerekçe yazarak veriyi açın ve <a class="link" asp-controller="Audit" asp-action="Index">KVKK Log</a>'a bakın.</span></li>
+            <li class="flex gap-3"><span class="grid size-6 shrink-0 place-items-center rounded-full bg-zinc-100 text-xs font-semibold dark:bg-zinc-800">3</span><span><a class="link" asp-controller="Quotes" asp-action="Create">Teklif Al</a> ekranında 2008 model araç için Kasko isteyin; Ege Kalkan SOAP Fault döner.</span></li>
+            <li class="flex gap-3"><span class="grid size-6 shrink-0 place-items-center rounded-full bg-zinc-100 text-xs font-semibold dark:bg-zinc-800">4</span><span>En uygun teklifi poliçeleştirin, poliçe üzerinden hasar dosyası açın.</span></li>
+        </ol>
+    </section>
 </div>

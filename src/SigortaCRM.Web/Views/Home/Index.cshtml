@@ -2,87 +2,101 @@
 @{
     ViewData["Title"] = "Panel";
     var maxPremium = Model.ByProduct.Count > 0 ? Model.ByProduct.Max(x => x.Premium) : 1;
+    var kpis = new (string Label, string Value, string Icon, string Tone)[]
+    {
+        ("Müşteri", Model.CustomerCount.ToString(), "users", "bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400"),
+        ("Aktif poliçe", Model.ActivePolicyCount.ToString(), "file-check-2", "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400"),
+        ("Toplam prim üretimi", Ui.Tl(Model.TotalPremium), "trending-up", "bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-400"),
+        ("Açık hasar dosyası", Model.OpenClaimCount.ToString(), "siren", "bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400"),
+    };
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+<div class="mb-6 flex flex-wrap items-end justify-between gap-3">
     <div>
-        <h1 class="h3 page-title mb-0">Acente Paneli</h1>
-        <div class="text-muted">Satıştan operasyona tüm süreç tek ekranda</div>
+        <h1 class="page-title">Acente Paneli</h1>
+        <p class="muted mt-1 text-sm">Satıştan operasyona tüm süreç tek ekranda.</p>
     </div>
-    <div class="d-flex gap-2">
-        <a class="btn btn-outline-primary" asp-controller="Customers" asp-action="Create">+ Müşteri</a>
-        <a class="btn btn-primary" asp-controller="Quotes" asp-action="Create">Teklif Al (3 şirket)</a>
+    <div class="flex gap-2">
+        <a class="btn btn-secondary" asp-controller="Customers" asp-action="Create"><i data-lucide="user-plus"></i>Müşteri</a>
+        <a class="btn btn-primary" asp-controller="Quotes" asp-action="Create"><i data-lucide="sparkles"></i>Teklif Al</a>
     </div>
 </div>
 
-<div class="row g-3 mb-4">
-    <div class="col-6 col-lg-3"><div class="card kpi p-3"><div class="label">Müşteri</div><div class="value">@Model.CustomerCount</div></div></div>
-    <div class="col-6 col-lg-3"><div class="card kpi p-3"><div class="label">Aktif Poliçe</div><div class="value">@Model.ActivePolicyCount</div></div></div>
-    <div class="col-6 col-lg-3"><div class="card kpi p-3"><div class="label">Toplam Prim Üretimi</div><div class="value">@Ui.Tl(Model.TotalPremium)</div></div></div>
-    <div class="col-6 col-lg-3"><div class="card kpi p-3"><div class="label">Açık Hasar Dosyası</div><div class="value">@Model.OpenClaimCount</div></div></div>
-</div>
-
-<div class="row g-3">
-    <div class="col-lg-7">
-        <div class="card h-100">
-            <div class="card-header d-flex justify-content-between">
-                <span>30 gün içinde yenilenecek poliçeler</span>
-                <a asp-controller="Policies" asp-action="Index" asp-route-renewals="true" class="small">Tümü →</a>
-            </div>
-            <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead><tr><th>Poliçe</th><th>Müşteri</th><th>Ürün</th><th class="text-end">Prim</th><th>Kalan</th></tr></thead>
-                    <tbody>
-                    @foreach (var p in Model.UpcomingRenewals)
-                    {
-                        <tr>
-                            <td><a asp-controller="Policies" asp-action="Details" asp-route-id="@p.Id">@p.PolicyNo</a></td>
-                            <td>@p.Customer?.FullName</td>
-                            <td>@p.Product.DisplayName()</td>
-                            <td class="text-end">@Ui.Tl(p.Premium)</td>
-                            <td><span class="badge @Ui.ExpiryBadge(p.DaysToExpiry)">@p.DaysToExpiry gün</span></td>
-                        </tr>
-                    }
-                    @if (Model.UpcomingRenewals.Count == 0)
-                    {
-                        <tr><td colspan="5" class="text-muted text-center py-4">Yaklaşan yenileme yok.</td></tr>
-                    }
-                    </tbody>
-                </table>
+<div class="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-4 lg:gap-4">
+    @foreach (var k in kpis)
+    {
+        <div class="card flex items-center gap-3 p-4">
+            <span class="hidden size-10 shrink-0 place-items-center rounded-lg sm:grid @k.Tone"><i data-lucide="@k.Icon" class="size-5"></i></span>
+            <div class="min-w-0">
+                <div class="muted truncate text-xs">@k.Label</div>
+                <div class="truncate text-base font-semibold tracking-tight tabular-nums sm:text-xl">@k.Value</div>
             </div>
         </div>
-    </div>
-    <div class="col-lg-5">
-        <div class="card mb-3">
-            <div class="card-header">Ürün bazında prim üretimi</div>
-            <div class="card-body">
+    }
+</div>
+
+<div class="grid gap-4 lg:grid-cols-3">
+    <section class="card lg:col-span-2">
+        <div class="card-header">
+            <span class="flex items-center gap-2"><i data-lucide="calendar-clock" class="text-amber-500"></i>30 gün içinde yenilenecekler</span>
+            <a asp-controller="Policies" asp-action="Index" asp-route-renewals="true" class="link inline-flex items-center gap-1 text-xs">Tümü <i data-lucide="arrow-right" class="size-3.5"></i></a>
+        </div>
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>Poliçe</th><th>Müşteri</th><th>Ürün</th><th class="num">Prim</th><th>Kalan</th></tr></thead>
+                <tbody>
+                @foreach (var p in Model.UpcomingRenewals)
+                {
+                    <tr>
+                        <td><a class="link mono" asp-controller="Policies" asp-action="Details" asp-route-id="@p.Id">@p.PolicyNo</a></td>
+                        <td>@p.Customer?.FullName</td>
+                        <td><span class="inline-flex items-center gap-1.5"><i data-lucide="@Ui.ProductIcon(p.Product)" class="text-zinc-400"></i>@p.Product.DisplayName()</span></td>
+                        <td class="num">@Ui.Tl(p.Premium)</td>
+                        <td><span class="badge @Ui.ExpiryBadge(p.DaysToExpiry)">@p.DaysToExpiry gün</span></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+            @if (Model.UpcomingRenewals.Count == 0) { <div class="empty">Yaklaşan yenileme yok.</div> }
+        </div>
+    </section>
+
+    <div class="space-y-4">
+        <section class="card">
+            <div class="card-header"><span class="flex items-center gap-2"><i data-lucide="chart-no-axes-column" class="text-brand-500"></i>Ürün bazında prim</span></div>
+            <div class="card-body space-y-4">
                 @foreach (var x in Model.ByProduct)
                 {
-                    <div class="mb-3">
-                        <div class="d-flex justify-content-between small mb-1">
-                            <span>@x.Product <span class="text-muted">(@x.Count poliçe)</span></span>
-                            <span class="fw-semibold">@Ui.Tl(x.Premium)</span>
+                    <div>
+                        <div class="mb-1.5 flex justify-between text-[13px]">
+                            <span>@x.Product <span class="muted">· @x.Count</span></span>
+                            <span class="font-medium tabular-nums">@Ui.Tl(x.Premium)</span>
                         </div>
-                        <div class="bar"><span style="width:@((int)(x.Premium / maxPremium * 100))%"></span></div>
+                        <div class="h-1.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+                            <div class="h-full rounded-full bg-gradient-to-r from-brand-400 to-brand-600" style="width:@((int)(x.Premium / maxPremium * 100))%"></div>
+                        </div>
                     </div>
                 }
             </div>
-        </div>
-        <div class="card">
-            <div class="card-header">Son teklif talepleri</div>
-            <ul class="list-group list-group-flush">
+        </section>
+
+        <section class="card">
+            <div class="card-header"><span class="flex items-center gap-2"><i data-lucide="history" class="text-violet-500"></i>Son teklifler</span></div>
+            <ul class="divide-y divide-zinc-100 dark:divide-zinc-800">
                 @foreach (var q in Model.RecentQuotes)
                 {
-                    <li class="list-group-item d-flex justify-content-between">
-                        <a asp-controller="Quotes" asp-action="Details" asp-route-id="@q.Id">@q.Customer?.FullName – @q.Product.DisplayName()</a>
-                        <span class="text-muted small">@q.Quotes.Count(x => x.Success)/@q.Quotes.Count teklif</span>
+                    <li>
+                        <a asp-controller="Quotes" asp-action="Details" asp-route-id="@q.Id" class="flex items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
+                            <span class="truncate">@q.Customer?.FullName <span class="muted">· @q.Product.DisplayName()</span></span>
+                            <span class="badge badge-gray">@q.Quotes.Count(x => x.Success)/@q.Quotes.Count</span>
+                        </a>
                     </li>
                 }
-                @if (Model.RecentQuotes.Count == 0)
-                {
-                    <li class="list-group-item text-muted">Henüz teklif yok. <a asp-controller="Quotes" asp-action="Create">İlk teklifi al →</a></li>
-                }
             </ul>
-        </div>
+            @if (Model.RecentQuotes.Count == 0)
+            {
+                <div class="empty">Henüz teklif yok.<br /><a class="link" asp-controller="Quotes" asp-action="Create">İlk teklifi al →</a></div>
+            }
+        </section>
     </div>
 </div>

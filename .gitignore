@@ -485,3 +485,4 @@ $RECYCLE.BIN/
 **/App_Data/
 .claude/settings.local.json
 publish/
+node_modules/

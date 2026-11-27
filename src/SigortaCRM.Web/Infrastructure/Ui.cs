@@ -13,25 +13,36 @@ public static class Ui
 
     public static string Badge(PolicyStatus s) => s switch
     {
-        PolicyStatus.Active => "text-bg-success",
-        PolicyStatus.Cancelled => "text-bg-secondary",
-        _ => "text-bg-warning"
+        PolicyStatus.Active => "badge-green",
+        PolicyStatus.Cancelled => "badge-gray",
+        _ => "badge-amber"
     };
 
     public static string Badge(ClaimStatus s) => s switch
     {
-        ClaimStatus.Open => "text-bg-primary",
-        ClaimStatus.InReview => "text-bg-warning",
-        ClaimStatus.Approved => "text-bg-info",
-        ClaimStatus.Paid => "text-bg-success",
-        _ => "text-bg-danger"
+        ClaimStatus.Open => "badge-blue",
+        ClaimStatus.InReview => "badge-amber",
+        ClaimStatus.Approved => "badge-violet",
+        ClaimStatus.Paid => "badge-green",
+        _ => "badge-red"
     };
+
+    public static string ProductIcon(ProductType p) => p switch
+    {
+        ProductType.Trafik => "car",
+        ProductType.Kasko => "shield-check",
+        ProductType.Dask => "house",
+        _ => "heart-pulse"
+    };
+
+    public static string Initials(string name) =>
+        string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpper(w[0], Tr)));
 
     public static string ExpiryBadge(int days) => days switch
     {
-        < 0 => "text-bg-secondary",
-        <= 7 => "text-bg-danger",
-        <= 30 => "text-bg-warning",
-        _ => "text-bg-light"
+        < 0 => "badge-gray",
+        <= 7 => "badge-red",
+        <= 30 => "badge-amber",
+        _ => "badge-gray"
     };
 }

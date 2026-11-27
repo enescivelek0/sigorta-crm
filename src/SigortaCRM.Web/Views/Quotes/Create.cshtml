@@ -1,51 +1,70 @@
+@using SigortaCRM.Web.Integrations
 @model QuoteFormModel
 @{ ViewData["Title"] = "Teklif Al"; }
-<div class="row justify-content-center"><div class="col-lg-7">
-    <h1 class="h3 page-title mb-1">Teklif Al</h1>
-    <p class="text-muted">Talep 3 sigorta şirketinin SOAP servisine <strong>aynı anda</strong> gönderilir, sonuçlar karşılaştırılır.</p>
-    <div class="card"><div class="card-body">
-        <form asp-action="Create" method="post" id="quoteForm">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="row g-3">
-                <div class="col-md-7">
-                    <label asp-for="CustomerId" class="form-label"></label>
-                    <select asp-for="CustomerId" asp-items="ViewBag.Customers" class="form-select"><option value="">Seçin…</option></select>
-                    <span asp-validation-for="CustomerId" class="text-danger small"></span>
+<div class="mx-auto max-w-2xl">
+    <nav class="muted mb-3 flex items-center gap-1 text-xs"><a asp-action="Index">Teklifler</a><i data-lucide="chevron-right" class="size-3.5"></i>Yeni</nav>
+    <h1 class="page-title">Teklif al</h1>
+    <p class="muted mt-1 mb-5 text-sm">Talep, aşağıdaki sigorta şirketlerinin SOAP servislerine <strong class="text-zinc-700 dark:text-zinc-200">aynı anda</strong> gönderilir.</p>
+
+    <div class="mb-5 flex flex-wrap gap-2">
+        @foreach (var i in Insurers.All)
+        {
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-2.5 py-1 text-xs font-medium dark:border-zinc-800 dark:bg-zinc-900">
+                <span class="size-1.5 rounded-full bg-emerald-500"></span>@i.Name <span class="mono muted">@i.Code</span>
+            </span>
+        }
+    </div>
+
+    <form asp-action="Create" method="post" class="card" data-loading="Şirketler sorgulanıyor…">
+        <div class="card-body space-y-4 sm:p-6">
+            <div asp-validation-summary="ModelOnly" class="rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-400"></div>
+            <div>
+                <label asp-for="CustomerId" class="label"></label>
+                <select asp-for="CustomerId" asp-items="ViewBag.Customers" class="input"><option value="">Müşteri seçin…</option></select>
+                <span asp-validation-for="CustomerId" class="field-error"></span>
+            </div>
+            <div>
+                <span class="label">Ürün</span>
+                <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    @foreach (var p in Enum.GetValues<ProductType>())
+                    {
+                        <label class="cursor-pointer">
+                            <input type="radio" name="Product" value="@((int)p)" class="peer sr-only" checked="@(Model.Product == p)" />
+                            <span class="flex flex-col items-center gap-1.5 rounded-lg border border-zinc-200 p-3 text-center text-[13px] font-medium transition
+                                         peer-checked:border-brand-500 peer-checked:bg-brand-50 peer-checked:text-brand-700 peer-focus-visible:ring-3 peer-focus-visible:ring-brand-500/20
+                                         hover:border-zinc-300 dark:border-zinc-700 dark:peer-checked:bg-brand-500/10 dark:peer-checked:text-brand-400">
+                                <i data-lucide="@Ui.ProductIcon(p)" class="size-5"></i>@p.DisplayName()
+                            </span>
+                        </label>
+                    }
                 </div>
-                <div class="col-md-5">
-                    <label asp-for="Product" class="form-label"></label>
-                    <select asp-for="Product" asp-items="Html.GetEnumSelectList<ProductType>()" class="form-select"></select>
-                </div>
-                <div class="col-md-4 vehicle"><label asp-for="VehiclePlate" class="form-label"></label><input asp-for="VehiclePlate" class="form-control" placeholder="34 ABC 123" /></div>
-                <div class="col-md-4 vehicle"><label asp-for="VehicleYear" class="form-label"></label><input asp-for="VehicleYear" class="form-control" /><span asp-validation-for="VehicleYear" class="text-danger small"></span></div>
-                <div class="col-md-4 asset"><label asp-for="AssetValue" class="form-label"></label><input asp-for="AssetValue" class="form-control" /></div>
             </div>
-            <div class="alert alert-info small mt-3 mb-0">
-                💡 Senaryolar: <strong>2010</strong> veya daha eski araçta Ege Kalkan "underwriting" SOAP Fault döner.
-                60 yaş üstü müşteride Marmara tamamlayıcı sağlık teklifi vermez.
+            <div class="grid gap-4 sm:grid-cols-3">
+                <div data-for="vehicle"><label asp-for="VehiclePlate" class="label"></label><input asp-for="VehiclePlate" class="input uppercase" placeholder="34 ABC 123" /></div>
+                <div data-for="vehicle"><label asp-for="VehicleYear" class="label"></label><input asp-for="VehicleYear" class="input" /><span asp-validation-for="VehicleYear" class="field-error"></span></div>
+                <div data-for="asset"><label asp-for="AssetValue" class="label"></label><input asp-for="AssetValue" class="input" /></div>
             </div>
-            <div class="mt-4 d-flex gap-2">
-                <button class="btn btn-primary" id="submitBtn">Teklifleri Getir</button>
-                <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+            <div class="flex gap-2.5 rounded-lg bg-brand-50/70 p-3 text-[13px] text-brand-900 dark:bg-brand-500/10 dark:text-brand-200">
+                <i data-lucide="lightbulb" class="mt-0.5 text-brand-500"></i>
+                <span><strong>2010</strong> veya daha eski araçta Ege Kalkan <em>underwriting</em> SOAP Fault döner. 60 yaş üstü müşteride Marmara sağlık teklifi vermez.</span>
             </div>
-        </form>
-    </div></div>
-</div></div>
+        </div>
+        <div class="flex justify-end gap-2 border-t border-zinc-100 px-4 py-3 sm:px-6 dark:border-zinc-800">
+            <a asp-action="Index" class="btn btn-ghost">Vazgeç</a>
+            <button class="btn btn-primary"><i data-lucide="send"></i>Teklifleri getir</button>
+        </div>
+    </form>
+</div>
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>
-        const product = document.getElementById('Product');
-        function toggle() {
-            const v = product.value; // 1 Trafik, 2 Kasko, 3 DASK, 4 Sağlık
-            document.querySelectorAll('.vehicle').forEach(e => e.style.display = (v === '1' || v === '2') ? '' : 'none');
-            document.querySelectorAll('.asset').forEach(e => e.style.display = (v === '2' || v === '3') ? '' : 'none');
+        // 1 Trafik, 2 Kasko, 3 DASK, 4 Sağlık
+        function toggleFields() {
+            const v = document.querySelector('input[name=Product]:checked')?.value;
+            document.querySelectorAll('[data-for=vehicle]').forEach(e => e.hidden = !(v === '1' || v === '2'));
+            document.querySelectorAll('[data-for=asset]').forEach(e => e.hidden = !(v === '2' || v === '3'));
         }
-        product.addEventListener('change', toggle); toggle();
-        document.getElementById('quoteForm').addEventListener('submit', e => {
-            if (!$(e.target).valid || $(e.target).valid()) {
-                const b = document.getElementById('submitBtn');
-                b.disabled = true; b.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Şirketler sorgulanıyor…';
-            }
-        });
+        document.querySelectorAll('input[name=Product]').forEach(r => r.addEventListener('change', toggleFields));
+        toggleFields();
     </script>
 }

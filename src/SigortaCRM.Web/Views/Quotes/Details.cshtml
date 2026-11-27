@@ -3,58 +3,71 @@
     ViewData["Title"] = "Teklif Karşılaştırma";
     var policyByQuote = (Dictionary<int, int>)ViewBag.PolicyByQuote;
     var best = Model.Quotes.Where(q => q.Success).MinBy(q => q.Premium);
+    var worst = Model.Quotes.Where(q => q.Success).MaxBy(q => q.Premium);
 }
-<nav class="small mb-2"><a asp-action="Index">Teklifler</a> / TKL-@Model.Id</nav>
-<h1 class="h3 page-title mb-1">Teklif Karşılaştırma · @Model.Product.DisplayName()</h1>
-<p class="text-muted">
-    <a asp-controller="Customers" asp-action="Details" asp-route-id="@Model.CustomerId">@Model.Customer?.FullName</a>
-    @if (Model.VehicleYear is not null) { <span> · @Model.VehiclePlate @Model.VehicleYear model</span> }
-    @if (Model.AssetValue is not null) { <span> · Değer @Ui.Tl(Model.AssetValue)</span> }
-    · @Ui.DateTime(Model.CreatedAt)
-</p>
+<nav class="muted mb-3 flex items-center gap-1 text-xs"><a asp-action="Index">Teklifler</a><i data-lucide="chevron-right" class="size-3.5"></i><span class="mono">TKL-@Model.Id</span></nav>
 
-<div class="row g-3">
+<div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div>
+        <h1 class="page-title flex items-center gap-2"><i data-lucide="@Ui.ProductIcon(Model.Product)" class="size-6 text-brand-500"></i>@Model.Product.DisplayName() teklifleri</h1>
+        <p class="muted mt-1 flex flex-wrap items-center gap-x-2 text-sm">
+            <a class="link" asp-controller="Customers" asp-action="Details" asp-route-id="@Model.CustomerId">@Model.Customer?.FullName</a>
+            @if (Model.VehicleYear is not null) { <span>· @Model.VehiclePlate @Model.VehicleYear model</span> }
+            @if (Model.AssetValue is not null) { <span>· Değer @Ui.Tl(Model.AssetValue)</span> }
+            <span>· @Ui.DateTime(Model.CreatedAt)</span>
+        </p>
+    </div>
+    @if (best is not null && worst is not null && best != worst)
+    {
+        <div class="flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
+            <i data-lucide="piggy-bank"></i>En uygun teklifle <strong class="tabular-nums">@Ui.Tl(worst.Premium - best.Premium)</strong> tasarruf
+        </div>
+    }
+</div>
+
+<div class="grid gap-4 md:grid-cols-3">
     @foreach (var q in Model.Quotes.OrderBy(q => q.Success ? 0 : 1).ThenBy(q => q.Premium))
     {
         bool isBest = q == best;
-        <div class="col-md-4">
-            <div class="card quote-card h-100 @(isBest ? "best" : "")">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <span>@q.InsurerName</span>
-                    @if (isBest) { <span class="badge text-bg-success">En uygun</span> }
-                </div>
-                <div class="card-body">
-                    @if (q.Success)
+        <article class="card relative flex flex-col @(isBest ? "ring-2 ring-emerald-500 dark:ring-emerald-500/70" : "") @(q.Success ? "" : "opacity-90")">
+            @if (isBest) { <span class="badge badge-green absolute -top-2.5 left-4 bg-emerald-600 text-white ring-0 dark:bg-emerald-600 dark:text-white"><i data-lucide="star" class="size-3"></i>En uygun</span> }
+            <div class="card-header">
+                <span>@q.InsurerName</span>
+                <span class="mono muted text-[11px] font-normal">@q.InsurerCode</span>
+            </div>
+            <div class="card-body flex-1">
+                @if (q.Success)
+                {
+                    <div class="text-3xl font-semibold tracking-tight tabular-nums">@Ui.Tl(q.Premium)</div>
+                    <div class="muted mb-4 text-xs">Yıllık brüt prim</div>
+                    <p class="flex gap-2 text-sm"><i data-lucide="shield-check" class="mt-0.5 text-emerald-500"></i>@q.CoverageSummary</p>
+                }
+                else
+                {
+                    <div class="flex items-center gap-2 font-medium text-red-600 dark:text-red-400"><i data-lucide="circle-x" class="size-5"></i>Teklif alınamadı</div>
+                    <p class="muted mt-2 text-sm">@q.ErrorMessage</p>
+                }
+            </div>
+            <div class="flex items-center justify-between gap-2 border-t border-zinc-100 px-4 py-2.5 text-[11px] dark:border-zinc-800">
+                <span class="muted flex items-center gap-1"><i data-lucide="timer" class="size-3.5"></i>@q.ResponseMs ms</span>
+                <span class="mono muted truncate">@(q.Success ? q.ExternalReference : "SOAP Fault")</span>
+            </div>
+            @if (q.Success)
+            {
+                <div class="px-4 pb-4">
+                    @if (policyByQuote.TryGetValue(q.Id, out var pid))
                     {
-                        <div class="premium">@Ui.Tl(q.Premium)</div>
-                        <div class="text-muted small mb-2">Brüt prim (yıllık)</div>
-                        <p class="mb-2">@q.CoverageSummary</p>
-                        <div class="small text-muted">Ref: <code>@q.ExternalReference</code> · @q.ResponseMs ms</div>
+                        <a class="btn btn-secondary w-full" asp-controller="Policies" asp-action="Details" asp-route-id="@pid"><i data-lucide="file-check-2" class="text-emerald-600"></i>Poliçeye git</a>
                     }
                     else
                     {
-                        <div class="text-danger fw-semibold mb-1">Teklif alınamadı</div>
-                        <p class="small mb-2">@q.ErrorMessage</p>
-                        <div class="small text-muted">SOAP Fault · @q.ResponseMs ms</div>
+                        <form asp-action="Convert" method="post" data-loading="Poliçeleştiriliyor…">
+                            <input type="hidden" name="quoteId" value="@q.Id" />
+                            <button class="btn @(isBest ? "btn-success" : "btn-secondary") w-full"><i data-lucide="file-plus-2"></i>Poliçeleştir</button>
+                        </form>
                     }
                 </div>
-                @if (q.Success)
-                {
-                    <div class="card-footer bg-white">
-                        @if (policyByQuote.TryGetValue(q.Id, out var pid))
-                        {
-                            <a class="btn btn-outline-success w-100" asp-controller="Policies" asp-action="Details" asp-route-id="@pid">Poliçeye git →</a>
-                        }
-                        else
-                        {
-                            <form asp-action="Convert" method="post">
-                                <input type="hidden" name="quoteId" value="@q.Id" />
-                                <button class="btn @(isBest ? "btn-success" : "btn-outline-primary") w-100">Poliçeleştir</button>
-                            </form>
-                        }
-                    </div>
-                }
-            </div>
-        </div>
+            }
+        </article>
     }
 </div>

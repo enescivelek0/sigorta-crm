@@ -15,12 +15,16 @@ Gerçek bir ürün değil, portföy amaçlı bir demodur. Sigorta şirketi servi
 
 ## Ekran Görüntüleri
 
-| Acente paneli | Teklif karşılaştırma (SOAP) |
+![Panel](docs/screenshots/panel.png)
+
+| Teklif karşılaştırma (SOAP) | Teklif al |
 |---|---|
-| ![Panel](docs/screenshots/panel.png) | ![Teklif karşılaştırma](docs/screenshots/teklif-karsilastirma.png) |
+| ![Teklif karşılaştırma](docs/screenshots/teklif-karsilastirma.png) | ![Teklif al](docs/screenshots/teklif-al.png) |
 | **Müşteri detayı – KVKK maskeleme** | **KVKK erişim logu** |
 | ![Müşteri](docs/screenshots/musteri-kvkk.png) | ![KVKK log](docs/screenshots/kvkk-log.png) |
-| **Poliçeler** | **REST API (Swagger)** |
-| ![Poliçeler](docs/screenshots/policeler.png) | ![Swagger](docs/screenshots/swagger.png) |
+| **Poliçeler** | **Koyu tema** |
+| ![Poliçeler](docs/screenshots/policeler.png) | ![Koyu tema](docs/screenshots/panel-dark.png) |
 
-**Teknolojiler:** C# · ASP.NET Core MVC (.NET 10) · EF Core · SQLite · SOAP/XML · REST · xUnit · GitHub Actions · IIS
+**Teknolojiler:** C# · ASP.NET Core MVC (.NET 10) · EF Core · SQLite · SOAP/XML · REST · Tailwind CSS v4 · Lucide · xUnit · GitHub Actions · IIS
+
+Arayüz responsive'dir; koyu/açık tema desteklenir. CSS'i yeniden derlemek için: `npm install && npm run css`

@@ -1,0 +1,13 @@
+{
+  "name": "sigortacrm-ui",
+  "private": true,
+  "scripts": {
+    "css": "tailwindcss -i src/SigortaCRM.Web/Styles/app.css -o src/SigortaCRM.Web/wwwroot/css/app.css --minify",
+    "css:watch": "tailwindcss -i src/SigortaCRM.Web/Styles/app.css -o src/SigortaCRM.Web/wwwroot/css/app.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "lucide": "^0.577.0",
+    "tailwindcss": "^4.3.5"
+  }
+}

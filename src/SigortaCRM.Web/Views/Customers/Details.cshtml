@@ -4,92 +4,101 @@
     bool revealed = ViewBag.Revealed == true && CurrentUser.IsManager;
 }
 
-<nav class="small mb-2"><a asp-action="Index">Müşteriler</a> / @Model.FullName</nav>
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-    <h1 class="h3 page-title mb-0">@Model.FullName</h1>
-    <div class="d-flex gap-2">
-        <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Düzenle</a>
-        <a class="btn btn-primary" asp-controller="Quotes" asp-action="Create" asp-route-customerId="@Model.Id">Teklif Al</a>
+<nav class="muted mb-3 flex items-center gap-1 text-xs">
+    <a asp-action="Index" class="hover:text-zinc-900 dark:hover:text-zinc-100">Müşteriler</a><i data-lucide="chevron-right" class="size-3.5"></i><span>@Model.FullName</span>
+</nav>
+
+<div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+        <span class="grid size-11 place-items-center rounded-full bg-gradient-to-br from-brand-400 to-brand-700 text-sm font-semibold text-white">@Ui.Initials(Model.FullName)</span>
+        <div>
+            <h1 class="page-title">@Model.FullName</h1>
+            <p class="muted text-sm">@Model.City · Müşteri @(Model.CreatedAt.Year)'den beri</p>
+        </div>
+    </div>
+    <div class="flex gap-2">
+        <a class="btn btn-secondary" asp-action="Edit" asp-route-id="@Model.Id"><i data-lucide="pencil"></i>Düzenle</a>
+        <a class="btn btn-primary" asp-controller="Quotes" asp-action="Create" asp-route-customerId="@Model.Id"><i data-lucide="sparkles"></i>Teklif Al</a>
     </div>
 </div>
 
-<div class="row g-3">
-    <div class="col-lg-4">
-        <div class="card mb-3">
-            <div class="card-header d-flex justify-content-between">
-                <span>Kişisel Bilgiler</span>
-                @if (revealed) { <span class="badge text-bg-warning">Açık görüntüleniyor</span> }
-                else { <span class="badge text-bg-light">🔒 Maskeli</span> }
-            </div>
-            <div class="card-body">
-                <dl class="row mb-0">
-                    <dt class="col-5">TC Kimlik</dt><dd class="col-7 masked">@(revealed ? Model.NationalId : KvkkMasker.MaskNationalId(Model.NationalId))</dd>
-                    <dt class="col-5">Telefon</dt><dd class="col-7 masked">@(revealed ? Model.Phone : KvkkMasker.MaskPhone(Model.Phone))</dd>
-                    <dt class="col-5">E-posta</dt><dd class="col-7 masked">@(revealed ? Model.Email : KvkkMasker.MaskEmail(Model.Email))</dd>
-                    <dt class="col-5">Doğum</dt><dd class="col-7">@(revealed ? Ui.Date(Model.BirthDate) : Model.BirthDate?.Year.ToString() ?? "-")</dd>
-                    <dt class="col-5">Şehir</dt><dd class="col-7">@Model.City</dd>
-                    <dt class="col-5">KVKK Rıza</dt>
-                    <dd class="col-7">@(Model.KvkkConsent ? "Var · " + Ui.Date(Model.KvkkConsentAt) : "Yok")</dd>
-                </dl>
-            </div>
-            @if (!revealed)
-            {
-                <div class="card-footer bg-white">
-                    @if (CurrentUser.IsManager)
-                    {
-                        <form asp-action="Reveal" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
-                            <input name="reason" class="form-control form-control-sm" placeholder="Görüntüleme gerekçesi" required />
-                            <button class="btn btn-sm btn-warning text-nowrap">Veriyi Aç</button>
-                        </form>
-                        <div class="form-text">Bu işlem KVKK loguna kaydedilir.</div>
-                    }
-                    else
-                    {
-                        <div class="small text-muted">Açık veriyi yalnızca <strong>Yönetici</strong> rolü gerekçe girerek görüntüleyebilir. (Sağ üstten rol değiştirin.)</div>
-                    }
-                </div>
-            }
+<div class="grid gap-4 lg:grid-cols-3">
+    <section class="card h-fit">
+        <div class="card-header">
+            <span>Kişisel bilgiler</span>
+            @if (revealed) { <span class="badge badge-amber"><i data-lucide="eye" class="size-3"></i>Açık</span> }
+            else { <span class="badge badge-gray"><i data-lucide="lock" class="size-3"></i>Maskeli</span> }
         </div>
-    </div>
+        <div class="card-body">
+            <dl class="dl">
+                <dt>TC Kimlik</dt><dd class="mono">@(revealed ? Model.NationalId : KvkkMasker.MaskNationalId(Model.NationalId))</dd>
+                <dt>Telefon</dt><dd class="mono">@(revealed ? Model.Phone : KvkkMasker.MaskPhone(Model.Phone))</dd>
+                <dt>E-posta</dt><dd class="mono">@(revealed ? Model.Email : KvkkMasker.MaskEmail(Model.Email))</dd>
+                <dt>Doğum</dt><dd>@(revealed ? Ui.Date(Model.BirthDate) : Model.BirthDate?.Year.ToString() ?? "-")</dd>
+                <dt>Şehir</dt><dd>@Model.City</dd>
+                <dt>KVKK rıza</dt>
+                <dd>@if (Model.KvkkConsent) { <span class="badge badge-green">Var · @Ui.Date(Model.KvkkConsentAt)</span> } else { <span class="badge badge-red">Yok</span> }</dd>
+            </dl>
+        </div>
+        @if (!revealed)
+        {
+            <div class="border-t border-zinc-100 bg-zinc-50/60 p-4 dark:border-zinc-800 dark:bg-zinc-900/60">
+                @if (CurrentUser.IsManager)
+                {
+                    <form asp-action="Reveal" asp-route-id="@Model.Id" method="post" class="flex gap-2">
+                        <input name="reason" class="input input-sm" placeholder="Görüntüleme gerekçesi" required />
+                        <button class="btn btn-warning btn-sm"><i data-lucide="eye"></i>Aç</button>
+                    </form>
+                    <p class="hint flex items-center gap-1"><i data-lucide="file-clock" class="size-3.5"></i>Bu işlem KVKK loguna kaydedilir.</p>
+                }
+                else
+                {
+                    <p class="muted flex gap-2 text-xs leading-relaxed"><i data-lucide="shield-alert" class="mt-0.5 size-4 text-amber-500"></i>
+                        <span>Açık veriyi yalnızca <strong class="text-zinc-700 dark:text-zinc-200">Yönetici</strong> gerekçe girerek görebilir. Sağ üstten rolü değiştirin.</span></p>
+                }
+            </div>
+        }
+    </section>
 
-    <div class="col-lg-8">
-        <div class="card mb-3">
-            <div class="card-header">Poliçeler</div>
-            <div class="table-responsive">
-                <table class="table mb-0">
-                    <thead><tr><th>No</th><th>Ürün</th><th>Şirket</th><th class="text-end">Prim</th><th>Bitiş</th><th>Durum</th><th>Hasar</th></tr></thead>
+    <div class="space-y-4 lg:col-span-2">
+        <section class="card overflow-hidden">
+            <div class="card-header"><span>Poliçeler</span><span class="badge badge-gray">@Model.Policies.Count</span></div>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>No</th><th>Ürün</th><th>Şirket</th><th class="num">Prim</th><th>Bitiş</th><th>Durum</th></tr></thead>
                     <tbody>
                     @foreach (var p in Model.Policies.OrderByDescending(p => p.EndDate))
                     {
                         <tr>
-                            <td><a asp-controller="Policies" asp-action="Details" asp-route-id="@p.Id">@p.PolicyNo</a></td>
-                            <td>@p.Product.DisplayName()</td>
+                            <td><a class="link mono" asp-controller="Policies" asp-action="Details" asp-route-id="@p.Id">@p.PolicyNo</a></td>
+                            <td><span class="inline-flex items-center gap-1.5"><i data-lucide="@Ui.ProductIcon(p.Product)" class="text-zinc-400"></i>@p.Product.DisplayName()</span></td>
                             <td>@p.InsurerName</td>
-                            <td class="text-end">@Ui.Tl(p.Premium)</td>
-                            <td>@Ui.Date(p.EndDate)</td>
+                            <td class="num">@Ui.Tl(p.Premium)</td>
+                            <td class="tabular-nums">@Ui.Date(p.EndDate)</td>
                             <td><span class="badge @Ui.Badge(p.Status)">@p.Status.DisplayName()</span></td>
-                            <td>@p.Claims.Count</td>
                         </tr>
                     }
-                    @if (Model.Policies.Count == 0) { <tr><td colspan="7" class="text-muted text-center py-3">Poliçe yok.</td></tr> }
                     </tbody>
                 </table>
+                @if (Model.Policies.Count == 0) { <div class="empty">Poliçe yok.</div> }
             </div>
-        </div>
+        </section>
 
-        <div class="card">
-            <div class="card-header">Teklif Geçmişi</div>
-            <ul class="list-group list-group-flush">
+        <section class="card">
+            <div class="card-header"><span>Teklif geçmişi</span></div>
+            <ul class="divide-y divide-zinc-100 dark:divide-zinc-800">
                 @foreach (var r in Model.QuoteRequests.OrderByDescending(r => r.Id))
                 {
                     var best = r.Quotes.Where(q => q.Success).MinBy(q => q.Premium);
-                    <li class="list-group-item d-flex justify-content-between">
-                        <a asp-controller="Quotes" asp-action="Details" asp-route-id="@r.Id">@Ui.Date(r.CreatedAt) – @r.Product.DisplayName()</a>
-                        <span class="small text-muted">En iyi: @(best is null ? "-" : $"{Ui.Tl(best.Premium)} ({best.InsurerName})")</span>
+                    <li>
+                        <a asp-controller="Quotes" asp-action="Details" asp-route-id="@r.Id" class="flex items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
+                            <span class="flex items-center gap-2"><i data-lucide="@Ui.ProductIcon(r.Product)" class="text-zinc-400"></i>@r.Product.DisplayName() <span class="muted">· @Ui.Date(r.CreatedAt)</span></span>
+                            <span class="muted text-xs">@(best is null ? "Teklif yok" : $"En iyi {Ui.Tl(best.Premium)}")</span>
+                        </a>
                     </li>
                 }
-                @if (Model.QuoteRequests.Count == 0) { <li class="list-group-item text-muted">Teklif yok.</li> }
             </ul>
-        </div>
+            @if (Model.QuoteRequests.Count == 0) { <div class="empty">Teklif yok.</div> }
+        </section>
     </div>
 </div>

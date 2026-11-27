@@ -5,55 +5,55 @@
     PolicyStatus? status = ViewBag.Status;
     bool renewals = ViewBag.Renewals;
 }
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-    <h1 class="h3 page-title mb-0">Poliçeler <span class="text-muted fs-6">(@Model.Count)</span></h1>
-    <form method="get" class="d-flex flex-wrap gap-2">
-        <select name="product" class="form-select w-auto">
-            <option value="">Tüm ürünler</option>
-            @foreach (ProductType p in Enum.GetValues<ProductType>())
-            {
-                <option value="@p" selected="@(product == p)">@p.DisplayName()</option>
-            }
-        </select>
-        <select name="status" class="form-select w-auto">
-            <option value="">Tüm durumlar</option>
-            @foreach (PolicyStatus s in Enum.GetValues<PolicyStatus>())
-            {
-                <option value="@s" selected="@(status == s)">@s.DisplayName()</option>
-            }
-        </select>
-        <div class="form-check d-flex align-items-center gap-1 ms-1">
-            <input class="form-check-input mt-0" type="checkbox" name="renewals" value="true" id="ren" checked="@renewals" />
-            <label class="form-check-label" for="ren">30 gün içinde yenilenecekler</label>
-        </div>
-        <button class="btn btn-outline-secondary">Filtrele</button>
-    </form>
+<div class="mb-5">
+    <h1 class="page-title">Poliçeler</h1>
+    <p class="muted mt-1 text-sm">@Model.Count kayıt · bitiş tarihine göre sıralı</p>
 </div>
-<div class="card">
-    <div class="table-responsive">
-        <table class="table table-hover mb-0">
-            <thead><tr><th>Poliçe No</th><th>Müşteri</th><th>Ürün</th><th>Şirket</th><th class="text-end">Prim</th><th>Bitiş</th><th>Durum</th></tr></thead>
+
+<form method="get" class="card mb-4 flex flex-wrap items-center gap-2 p-3">
+    <select name="product" class="input input-sm w-auto min-w-36" onchange="this.form.submit()">
+        <option value="">Tüm ürünler</option>
+        @foreach (ProductType p in Enum.GetValues<ProductType>()) { <option value="@p" selected="@(product == p)">@p.DisplayName()</option> }
+    </select>
+    <select name="status" class="input input-sm w-auto min-w-36" onchange="this.form.submit()">
+        <option value="">Tüm durumlar</option>
+        @foreach (PolicyStatus s in Enum.GetValues<PolicyStatus>()) { <option value="@s" selected="@(status == s)">@s.DisplayName()</option> }
+    </select>
+    <label class="inline-flex h-8 cursor-pointer items-center gap-2 rounded-lg border border-zinc-200 px-3 text-[13px] has-checked:border-amber-400 has-checked:bg-amber-50 dark:border-zinc-700 dark:has-checked:bg-amber-500/10">
+        <input type="checkbox" name="renewals" value="true" class="accent-amber-500" checked="@renewals" onchange="this.form.submit()" />
+        <i data-lucide="calendar-clock" class="text-amber-500"></i>30 gün içinde yenilenecekler
+    </label>
+    @if (product is not null || status is not null || renewals)
+    {
+        <a asp-action="Index" class="btn btn-ghost btn-sm ml-auto"><i data-lucide="x"></i>Temizle</a>
+    }
+</form>
+
+<div class="card overflow-hidden">
+    <div class="table-wrap">
+        <table class="table">
+            <thead><tr><th>Poliçe no</th><th>Müşteri</th><th>Ürün</th><th>Şirket</th><th class="num">Prim</th><th>Bitiş</th><th>Durum</th></tr></thead>
             <tbody>
             @foreach (var p in Model)
             {
                 <tr>
-                    <td><a asp-action="Details" asp-route-id="@p.Id">@p.PolicyNo</a></td>
+                    <td><a class="link mono" asp-action="Details" asp-route-id="@p.Id">@p.PolicyNo</a></td>
                     <td>@p.Customer?.FullName</td>
-                    <td>@p.Product.DisplayName()</td>
-                    <td>@p.InsurerName</td>
-                    <td class="text-end">@Ui.Tl(p.Premium)</td>
-                    <td>
+                    <td><span class="inline-flex items-center gap-1.5"><i data-lucide="@Ui.ProductIcon(p.Product)" class="text-zinc-400"></i>@p.Product.DisplayName()</span></td>
+                    <td class="muted">@p.InsurerName</td>
+                    <td class="num">@Ui.Tl(p.Premium)</td>
+                    <td class="tabular-nums">
                         @Ui.Date(p.EndDate)
                         @if (p.Status == PolicyStatus.Active && p.DaysToExpiry <= 30)
                         {
-                            <span class="badge @Ui.ExpiryBadge(p.DaysToExpiry) ms-1">@(p.DaysToExpiry < 0 ? "doldu" : p.DaysToExpiry + " gün")</span>
+                            <span class="badge @Ui.ExpiryBadge(p.DaysToExpiry) ml-1">@(p.DaysToExpiry < 0 ? "doldu" : p.DaysToExpiry + " gün")</span>
                         }
                     </td>
                     <td><span class="badge @Ui.Badge(p.Status)">@p.Status.DisplayName()</span></td>
                 </tr>
             }
-            @if (Model.Count == 0) { <tr><td colspan="7" class="text-center text-muted py-4">Kayıt yok.</td></tr> }
             </tbody>
         </table>
+        @if (Model.Count == 0) { <div class="empty">Filtreye uyan poliçe yok.</div> }
     </div>
 </div>
